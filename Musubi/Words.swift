@@ -100,7 +100,7 @@ class WordBank {
     }
 }
 
-class Words: Hashable {
+@Observable class Words: Hashable {
     static func == (lhs: Words, rhs: Words) -> Bool {
         return lhs._word == rhs._word
     }
