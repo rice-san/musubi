@@ -24,53 +24,86 @@ struct WordView: View {
     }
 
     var body: some View {
-        ZStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    HStack(alignment: .top, spacing: 24) {
-                        // Left section: meaning, JLPT, strength
-                        VStack(alignment: .center, spacing: 12) {
-                            Text(word.meaning)
-                                .font(.largeTitle)
-                                .bold()
+        NavigationStack {
+            ZStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        HStack(alignment: .top) {
+                            // Right section: kanji and readings
+                            VStack(alignment: .center, spacing: 12) {
+                                Text(word.meaning)
+                                    .font(.largeTitle)
+                                    .bold()
 
-                            Text("JLPT: \(word.jlptLevel)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            Text("Strength: 5")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                Text("JLPT: \(word.jlptLevel)")
+                                    .font(.title)
+                                    .foregroundColor(.secondary)
+                                Text("Strength: 5")
+                                    .font(.title)
+                                    .foregroundColor(.secondary)
+                            }
+                            .frame(minWidth: 200)
+                            .padding(12)
+                            Spacer()
+                            WordRenderer(word: word, editWord: $editingWord, editReading: $editingReading)
+                                .frame(maxWidth: 160)
+                                .toolbar {
+                                    ToolbarItem(placement: .topBarLeading) {
+                                        Button(action: {
+                                            // TODO: Implement back action
+                                        }) {
+                                            Label("Back", systemImage: "chevron.left")
+                                        }
+                                    }
+                                    ToolbarItem(placement: .topBarTrailing) {
+                                        Button(action: {
+                                            // TODO: Implement new word action
+                                        }) {
+                                            Label("New Word", systemImage: "plus")
+                                        }
+                                    }
+                                }
+                            // Left section: meaning, JLPT, strength
+                            
                         }
-                        .padding()
-                        Spacer()
-                        // Right section: kanji and readings
-                        WordRenderer(word: word, editWord: $editingWord, editReading: $editingReading)
+                        // ... add more sections if needed
                     }
-                    // ... add more sections if needed
                 }
-            }
 
-            // Lightweight overlay editor
-            if editingWord {
-                WordEditSubView(
-                    initialText: word.literal,
-                    editingWord: $editingWord,
-                    onSave: { newText in
-                        // Overwrite existing (only used if you later choose to call onSave explicitly)
-                        overwriteCurrentWord(with: newText)
-                    },
-                    onCreate: { newText in
-                        // In Option C we want to confirm overwrite vs create when dirty on focus loss.
-                        // We capture the text and show a dialog here.
-                        pendingEditedText = newText
-                        showOverwriteCreateDialog = true
-                    },
-                    onCancel: {
-                        // Nothing to do; just closing overlay
+                // Lightweight overlay editor
+                if editingWord {
+                    WordEditSubView(
+                        initialText: word.literal,
+                        editingWord: $editingWord,
+                        onSave: { newText in
+                            // Overwrite existing (only used if you later choose to call onSave explicitly)
+                            overwriteCurrentWord(with: newText)
+                        },
+                        onCreate: { newText in
+                            // In Option C we want to confirm overwrite vs create when dirty on focus loss.
+                            // We capture the text and show a dialog here.
+                            pendingEditedText = newText
+                            showOverwriteCreateDialog = true
+                        },
+                        onCancel: {
+                            // Nothing to do; just closing overlay
+                        }
+                    )
+                    .zIndex(2)
+                    .transition(.opacity)
+                    .toolbar{
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(action: {editingWord = false}) {
+                                Label("Cancel", systemImage: "xmark")
+                            }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(action: {showOverwriteCreateDialog = true}) {
+                                Label("Confirm", systemImage: "checkmark")
+                            }
+                        }
                     }
-                )
-                .zIndex(2)
-                .transition(.opacity)
+                }
             }
         }
         // Confirmation dialog shown when the editor detects dirty text on focus loss
@@ -100,7 +133,7 @@ struct WordView: View {
     }
 
     private func createAndSwitch(to text: String) {
-        let new = WordBank.bank.newWord(text)
+        let new = Words(word: text)
         // Rebind to the new instance so the view updates to show it.
         word = new
     }
@@ -160,40 +193,43 @@ struct WordEditSubView: View {
     }
 
     var body: some View {
-        VStack(alignment: .center, spacing: 24) {
-            Spacer()
-            TextField(initialText, text: $text)
-                .textFieldStyle(.plain)
-                .font(Font.largeTitle.bold())
-                .cornerRadius(24.0)
-                .multilineTextAlignment(.center)
-                .focused($isFocused)
-                .submitLabel(.done)
-                .onSubmit {
-                    // Treat Return like losing focus: if dirty ask parent to decide (via onCreate hook),
-                    // else cancel.
+        NavigationStack{
+            VStack(alignment: .center, spacing: 24) {
+                Spacer()
+                TextField(initialText, text: $text)
+                    .textFieldStyle(.plain)
+                    .font(Font.largeTitle.bold())
+                    .cornerRadius(24.0)
+                    .multilineTextAlignment(.center)
+                    .focused($isFocused)
+                    .submitLabel(.done)
+                    .onSubmit {
+                        // Treat Return like losing focus: if dirty ask parent to decide (via onCreate hook),
+                        // else cancel.
+                        handleCommitOrCancel()
+                    }
+                
+                Text("Word")
+                    .font(.caption)
+                    .foregroundColor(Color(.systemGray))
+                
+                Spacer()
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .padding()
+            .background(.ultraThinMaterial)
+            .onAppear {
+                text = initialText
+                // Focus when the overlay appears
+                DispatchQueue.main.async {
+                    self.isFocused = true
+                }
+            }
+            .onChange(of: isFocused) {
+                if !isFocused {
+                    // Lost focus: create path triggers confirmation in parent, cancel otherwise
                     handleCommitOrCancel()
                 }
-
-            Text("Word Name")
-                .font(.caption)
-                .foregroundColor(Color(.systemGray))
-
-            Spacer()
-        }
-        .padding()
-        .background(.ultraThinMaterial)
-        .onAppear {
-            text = initialText
-            // Focus when the overlay appears
-            DispatchQueue.main.async {
-                self.isFocused = true
-            }
-        }
-        .onChange(of: isFocused) {
-            if !isFocused {
-                // Lost focus: create path triggers confirmation in parent, cancel otherwise
-                handleCommitOrCancel()
             }
         }
     }
@@ -211,6 +247,6 @@ struct WordEditSubView: View {
 
 #Preview {
     // Local default for testing
-    @Previewable @State var previewWord = Words(word: "食べる", readings: ["た","べ","る"], meaning: "to eat")
+    @Previewable @State var previewWord = Words(word: "食べる", readings: ["た","べ","る"], meaning: "to eat; with longer text to check the wrapping of longitudinal")
     return WordView(word: $previewWord)
 }

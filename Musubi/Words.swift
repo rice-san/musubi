@@ -6,101 +6,46 @@
 //
 
 import Foundation
+import SwiftData
 
-class Kanji {
+@Model
+class Kanji: Hashable {
     
-    init(key: Character) {
+    init(key: String) {
         self._kanji = key
         self.on = []
         self.kun = []
     }
     
     // Date-Time Metadata
-    let created = Date.now
+    var created = Date.now
     var edited = Date.now
     
-    fileprivate var _kanji: Character // Literal for itself
+    @Attribute(.unique) fileprivate var _kanji: String // Literal for itself
     var on: [String] // onyomi
     var kun: [String] // kunyomi
     var meaning = "" // general meaning of kanji
-    var relatedWords: Set<Words> = [] // FIXME: Can't store the actual words... in the JSON.
+    @Relationship(deleteRule: .deny) var relatedWords: [Words] = [] // FIXME: Can't store the actual words... in the JSON.
     
     // Interesting metadata if in the future outside databases can be referenced
     var jlptLevel = JLPTLevel.none
     var jouyou = 0 // Zero means unknown/not jouyou
     
     var literal: Character {
-        return _kanji
+        return _kanji.first!
+    }
+    
+    // Hashable & Equatable conformance based on unique kanji literal
+    static func == (lhs: Kanji, rhs: Kanji) -> Bool {
+        return lhs._kanji == rhs._kanji
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(self._kanji)
     }
 }
-
-
-class KanjiBank {
-    private var hasLoaded: Bool = false
-    static let bank: KanjiBank = KanjiBank()
-    var lastSync: Date = Date.now
-    fileprivate var kanjis: [String: Kanji] = [:] // Dictionary storing kanji
-    
-    func getKanji(_ kanji: String) -> Kanji? {
-        return self.kanjis[kanji] // pull the kanji from the bank
-    }
-    
-    func newKanji(_ kanji: String) -> Kanji {
-        if let preexistingKanji = KanjiBank.bank.kanjis[kanji] {
-            return preexistingKanji // If a kanji already exists, return the reference to it
-        }
-        let newKanji = Kanji(key: kanji.first!)
-        self.kanjis[kanji] = newKanji
-        return newKanji // return new kanji
-    }
-    
-    private init() { } // prevent accidentaly extra banks from being created.
-    
-    func initializeFromFile() {
-        // TODO: Load from disk function
-    }
-    
-    func sync() {
-        // TODO: Sync function
-    }
-    
-    func collapseToJSON() -> String {
-        return ""
-    }
-    
-    func dumpToConsole() {
-        print("Kanji Bank Dump:")
-        for kanji in kanjis.keys {
-            print(kanji)
-        }
-    }
-}
-
-class WordBank {
-    static let bank: WordBank = WordBank()
-    var lastSync: Date = Date.now
-    fileprivate var words = [String: Words]()
-    func getWord(_ word: String) -> Words? {
-        return self.words[word]
-    }
-    func newWord(_ word: String) -> Words {
-        let newWord = Words(word: word)
-        self.words[word] = newWord
-        return newWord
-    }
-    func sync() {
-        // TODO: Sync function
-    }
-    
-    func dumpToConsole() {
-        print("Word Bank Dump:")
-        for word in words.keys {
-            print(word)
-        }
-    }
-}
-
-@Observable class Words: Hashable {
+ 
+@Model class Words: Hashable {
     static func == (lhs: Words, rhs: Words) -> Bool {
         return lhs._word == rhs._word
     }
@@ -110,7 +55,7 @@ class WordBank {
     }
     
     // Date-Time Metadata
-    let created = Date.now
+    var created = Date.now
     var edited = Date.now
     
     init(word: String) {
@@ -127,7 +72,6 @@ class WordBank {
         if shouldRunUpdates {
             self.updateKanji()
             self.updateMora()
-            WordBank.bank.words[word] = self
         }
     }
     
@@ -136,7 +80,7 @@ class WordBank {
     private var _readings: [String] = [] // Array of Kanji Readings
     private var _mora: [String] = [] // An internal array to represent mora
     
-    private var __readingComplete: Bool { // If any of the readings are an empty string, the reading is not complete. Otherwise they are.
+    @Transient private var __readingComplete: Bool { // If any of the readings are an empty string, the reading is not complete. Otherwise they are.
         get {
             return !_readings.contains("") || ((_readings.first != "") && specialReading)
         }
@@ -165,7 +109,7 @@ class WordBank {
     
     // Pitch Information
     var pitch: Int = -1 // Use dictionary style for pitch accent - 0 = heiban, 1 = atamadaka, 2-end-1 = nakadaka, end = odaka
-    var pitchCategory: PitchCategory {
+    @Transient var pitchCategory: PitchCategory {
         get {
             if pitch < 0 {
                 return .unknown
@@ -205,9 +149,7 @@ class WordBank {
             }
             
             self.clearKanji()
-            WordBank.bank.words.removeValue(forKey: _word) // Remove word from bank
             self._word = text
-            WordBank.bank.words[text] = self
             edited = Date.now
             
             let chars = Array(_word)
@@ -253,12 +195,7 @@ class WordBank {
     // Working with the reading as a string
     var reading: String {
         get {
-            for i in 0..<self._readings.count {
-                if self._readings[i] == "" {
-                    return "" // Return an empty string if the reading is not complete.
-                }
-            }
-            return self._readings.joined()
+            return __readingComplete ? self._readings.joined() : ""
         }
         set(str) {
             if specialReading {  // Special reading means we can't pull from kanji readings. Set manually
@@ -266,7 +203,7 @@ class WordBank {
                 self._readings.append(str)
                 self.updateMora()
                 self.edited = Date.now
-            }else{ // All readings should be pulled from the kanji. Can't.
+            }else{ // All non special readings should be pulled from the kanji. Can't.
                 // Theoretically possible to use .splitIntoMorae to assign these readings to Kanji
             }
         }
@@ -313,35 +250,20 @@ class WordBank {
     }
     
     // Return kanji as an array
-    var kanjis: [Kanji?] {
-        get {
-            var ret: [Kanji?] = []
-            for char in Array(self._word) {
-                ret.append(KanjiBank.bank.kanjis[String(char)]) // Return Kanji pulled or nil if no Kanji
-            }
-            return ret
-        }
-    }
+    @Relationship(deleteRule: .noAction, inverse: \Kanji.relatedWords) var kanji: [Kanji] = []
     
     
     // Helper functions
     private func updateKanji() {
-        print("Update kanji called")
-        for char in Array(self._word) {
-            if char.isKanji {
-                print("Kanji \(String(char)) inserted into KanjiBank")
-                let kanji = KanjiBank.bank.newKanji(String(char)) // This will either add a kanji, or return the preexisting one
-                kanji.relatedWords.insert(self)
-            }
+        // Rebuild the kanji relationship from the word's characters
+        kanji = []
+        for char in Array(self._word) where char.isKanji {
+            kanji.append(Kanji(key: String(char)))
         }
     }
     
     private func clearKanji() {
-        for char in Array(self._word) {
-            if char.isKanji {
-                KanjiBank.bank.kanjis[String(char)]?.relatedWords.remove(self) // Remove self
-            }
-        }
+        self.kanji.removeAll()
     }
     
     private func updateMora() {
@@ -359,28 +281,31 @@ class WordBank {
     }
 }
 
-enum PitchCategory {
-    case unknown
+enum PitchCategory: Int, Codable {
+    case unknown = 0
     case heiban
     case atamadaka
     case nakadaka
     case odaka
 }
 
-enum PartOfSpeech {
-    case unknown
+enum PartOfSpeech: Int, Codable {
+    case unknown = 0
     case noun
-    case verb
+    case ichidanverb
+    case godanverb
     case iadjective
     case nadjective
+    case adverb
 }
 
-enum JLPTLevel: String {
-    case unknown = ""
-    case n1 = "N1"
-    case n2 = "N2"
-    case n3 = "N3"
-    case n4 = "N4"
-    case n5 = "N5"
-    case none = "N/A"
+enum JLPTLevel: Int, Codable {
+    case unknown = 0
+    case n1 = 1
+    case n2 = 2
+    case n3 = 3
+    case n4 = 4
+    case n5 = 5
+    case none = -1
 }
+
