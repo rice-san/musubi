@@ -8,9 +8,9 @@
 import SwiftUI
 import Observation
 
-struct WordView: View {
-    // Accept a binding so we can replace the current Words with a newly created one.
-    @Binding var word: Words
+struct WordEntryView: View {
+    // Accept a binding so we can replace the current Word with a newly created one.
+    @Binding var word: Word
 
     @State private var editingWord = false
     @State private var editingReading = false
@@ -19,7 +19,7 @@ struct WordView: View {
     @State private var pendingEditedText: String = ""
     @State private var showOverwriteCreateDialog = false
 
-    init(word: Binding<Words>) {
+    init(word: Binding<Word>) {
         self._word = word
     }
 
@@ -133,14 +133,14 @@ struct WordView: View {
     }
 
     private func createAndSwitch(to text: String) {
-        let new = Words(word: text)
+        let new = Word(word: text)
         // Rebind to the new instance so the view updates to show it.
         word = new
     }
 }
 
 struct WordRenderer: View {
-    let word: Words
+    let word: Word
     @Binding var editWord: Bool
     @Binding var editReading: Bool
     var body: some View {
@@ -247,6 +247,6 @@ struct WordEditSubView: View {
 
 #Preview {
     // Local default for testing
-    @Previewable @State var previewWord = Words(word: "食べる", readings: ["た","べ","る"], meaning: "to eat; with longer text to check the wrapping of longitudinal")
-    return WordView(word: $previewWord)
+    @Previewable @State var previewWord = Word(word: "食べる", readings: ["た","べ","る"], meaning: "to eat; with longer text to check the wrapping of longitudinal")
+    return WordEntryView(word: $previewWord)
 }

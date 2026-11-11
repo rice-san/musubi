@@ -10,30 +10,59 @@ import SwiftData
 
 @main
 struct MusubiApp: App {
+    init() {
+        UserDefaults.standard.register(defaults: [
+            "preferVerticalScript" : false,
+            "preferHandDrawnKanji" : true,
+            "trackPitchAccent" : false,
+            //"kanjiOrderingScheme" : KanjiOrderScheme.entryOrder
+        ])
+    }
+    
     
     var sharedModelContainer: ModelContainer {
         let schema = Schema([
-            Words.self,
+            Word.self,
             Kanji.self
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-        
+        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let context = container.mainContext
+            
+            let sampleItems = [
+                Word(word: "巡回監督", readings: ["じゅん","かい","かん","とく"], meaning: "circuit overseer"),
+                Word(word: "敬語", readings: ["けい","ご"], meaning: "honorific speech"),
+                Word(word: "愛しい", readings: ["いと","し","い"], meaning: "lovable"),
+                Word(word: "しゅんかん", readings: ["し","ゅ","ん","か","ん"], meaning: "an instant"),
+                Word(word: "知らぬ間に", readings: ["し","ら","ぬ","ま","に"], meaning: "before you know it")
+            ]
+            
+            for item in sampleItems {
+                context.insert(item)
+            }
+            
+            return container
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }
-    @State private var word = Words(word: "巡回監督", readings: ["じゅん", "かい", "かん", "とく"], meaning: "circuit overseer")
+    @State private var word = Word(word: "巡回監督", readings: ["じゅん", "かい", "かん", "とく"], meaning: "circuit overseer")
+    
     
     var body: some Scene {
         WindowGroup {
             //WordCard(word: word, key: word.key, yomi: word.yomi, meaning: word.meaning)
-            WordView(word: $word)
+            /*WordView(word: $word)
                 .modelContainer(for: [
-                    Words.self,
+                    Word.self,
                     Kanji.self
                 ])
+             */
+            //SingleKanjiView(character: "感", reading: "かん")
+            MusubiView()
+                .modelContainer(sharedModelContainer)
         }
     }
 }
+

@@ -24,7 +24,7 @@ extension Kanji {
     }
 }
 
-extension Words {
+extension Word {
     var completeness: Int {
         if self.meaning == "" || self.readings.contains("") {
             return 0 // Auto nerf if no meaning is included or reading isn't complete
@@ -33,11 +33,13 @@ extension Words {
         if self.examples.count > 0 {
             comp += max(self.examples.count, 3) // Up to 3 points for examples
         }
+        /*
         if self.pitchCategory != .unknown && UserPreferences.shared.weightWordsOnPitch {
             comp += 2 // Wow bonus for just recording the pitch accent
         }
+        */
         
-        return comp % 10 // Just ensure it's never over 10, even if it is.
+        return comp < 10 ? comp : 10 // Just ensure it's never over 10, even if it is.
     }
     var reviewWeight: Double {
         return 0.0

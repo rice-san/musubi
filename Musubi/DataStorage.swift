@@ -8,6 +8,6 @@
 import Foundation
 
 class MusubiDataController {
-    var words : Dictionary<String, Words> = [:]
+    var words : Dictionary<String, Word> = [:]
     //var kanji : Dictionary<String, Kanji> = [:]
 }

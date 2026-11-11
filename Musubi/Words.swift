@@ -1,11 +1,12 @@
 //
-//  Words.swift
+//  Word.swift
 //  Musubi
 //
 //  Created by Royston Martha on 9/12/25.
 //
 
 import Foundation
+import PencilKit
 import SwiftData
 
 @Model
@@ -21,11 +22,14 @@ class Kanji: Hashable {
     var created = Date.now
     var edited = Date.now
     
+    // A user drawn representation of the Kanji
+    var drawingData: Data? // Data provided by dataRepresentation of PKDrawing
+    
     @Attribute(.unique) fileprivate var _kanji: String // Literal for itself
     var on: [String] // onyomi
     var kun: [String] // kunyomi
     var meaning = "" // general meaning of kanji
-    @Relationship(deleteRule: .deny) var relatedWords: [Words] = [] // FIXME: Can't store the actual words... in the JSON.
+    @Relationship(deleteRule: .deny) var relatedWords: [Word] = [] 
     
     // Interesting metadata if in the future outside databases can be referenced
     var jlptLevel = JLPTLevel.none
@@ -45,13 +49,13 @@ class Kanji: Hashable {
     }
 }
  
-@Model class Words: Hashable {
-    static func == (lhs: Words, rhs: Words) -> Bool {
+@Model class Word: Hashable {
+    static func == (lhs: Word, rhs: Word) -> Bool {
         return lhs._word == rhs._word
     }
     
     func hash(into hasher: inout Hasher) {
-        hasher.combine(self._word)
+        hasher.combine(self._word...self.reading) // Some words are the same kanji with multiple readings. This should roughly catch both.
     }
     
     // Date-Time Metadata
@@ -65,10 +69,11 @@ class Kanji: Hashable {
     }
     
     // Raw Init
-    init(word: String, readings: [String], meaning: String, shouldRunUpdates: Bool = true){
+    init(word: String, readings: [String], meaning: String = "", specialReading: Bool = false, shouldRunUpdates: Bool = true){
         self._word = word
         self._readings = readings
         self.meaning = meaning
+        self.specialReading = specialReading
         if shouldRunUpdates {
             self.updateKanji()
             self.updateMora()
@@ -86,6 +91,13 @@ class Kanji: Hashable {
         }
     } // An internal value for tracking if a reading is complete
     
+    
+    // Return Characters of word as batch of strings
+    var characters: Array<String> {
+        get {
+            _word.map { String($0) }
+        }
+    }
 
     // Alternate writings
     private var _alternates: [String] = []
