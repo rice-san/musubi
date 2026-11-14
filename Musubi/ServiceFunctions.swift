@@ -58,6 +58,50 @@ extension String {
             }
         }
     }
+
+    /// Converts Hiragana characters in the string to their Katakana equivalents.
+    /// Non-Hiragana characters are left unchanged.
+    func forceToKatakana() -> String {
+        // Unicode ranges: Hiragana 0x3041–0x3096 (common letters), small/voiced marks extend further.
+        // Katakana equivalent range starts at 0x30A1. The typical offset is 0x60.
+        let offset: UInt32 = 0x60
+        var scalars: [UnicodeScalar] = []
+        for scalar in self.unicodeScalars {
+            let v = scalar.value
+            // Basic hiragana block excluding punctuation: 0x3041–0x3096
+            if v >= 0x3041 && v <= 0x3096 {
+                if let converted = UnicodeScalar(v + offset) {
+                    scalars.append(converted)
+                    continue
+                }
+            }
+            // Prolonged sound mark for kana (ー) stays as is; other chars pass through
+            scalars.append(scalar)
+        }
+        return String(String.UnicodeScalarView(scalars))
+    }
+    
+    /// Converts Katakana characters in the string to their Hiragana equivalents.
+    /// Non-Katakana characters are left unchanged.
+    func forceToHiragana() -> String {
+        // Unicode ranges: Katakana 0x30A1–0x30F6 (common letters)
+        // Hiragana equivalent range starts at 0x3041. The typical offset is 0x60.
+        let offset: UInt32 = 0x60
+        var scalars: [UnicodeScalar] = []
+        for scalar in self.unicodeScalars {
+            let v = scalar.value
+            // Basic katakana block excluding punctuation: 0x30A1–0x30F6
+            if v >= 0x30A1 && v <= 0x30F6 {
+                if let converted = UnicodeScalar(v - offset) {
+                    scalars.append(converted)
+                    continue
+                }
+            }
+            // Prolonged sound mark for kana (ー) stays as is; other chars pass through
+            scalars.append(scalar)
+        }
+        return String(String.UnicodeScalarView(scalars))
+    }
 }
 extension Character {
     // XCode AI generation might actually be scary intuitive...
@@ -77,3 +121,4 @@ extension Character {
         return self.unicodeScalars.first!.value >= 0x4E00 && self.unicodeScalars.first!.value <= 0x9FFF
     }
 }
+

@@ -11,21 +11,44 @@ import SwiftData
 struct WordCatalogView: View {
     @Environment(\.modelContext) private var modelContext
     
+    @State private var showNewSheet = false
+    
     @Query(sort: \Word.created, order:.reverse) private var words: [Word]
     
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(words) { word in
-                    WordListItem(word: word)
-                }
-            }.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { }) {
-                        Label("Add Item", systemImage: "plus")
+            if words.isEmpty {
+                Text("No Words Learned")
+                    .foregroundStyle(.gray)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            Button(action: { showNewSheet.toggle()}) {
+                                Label("Add Item", systemImage: "plus")
+                                
+                            }
+                        }
+                    }
+            }
+            else{
+                List {
+                    ForEach(words) { word in
+                        NavigationLink {
+                            WordDictionaryEntryView(word: word)
+                        } label: {
+                            WordListItem(word: word).buttonStyle(.plain)
+                        }
+                    }
+                }.toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(action: { showNewSheet.toggle()}) {
+                            Label("Add Item", systemImage: "plus")
+                            
+                        }
                     }
                 }
             }
+        }.sheet(isPresented: $showNewSheet, onDismiss: {showNewSheet = false}) {
+            NewWordView(shouldShow: $showNewSheet)
         }
     }
 }

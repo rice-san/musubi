@@ -12,10 +12,11 @@ import SwiftData
 @Model
 class Kanji: Hashable {
     
-    init(key: String) {
-        self._kanji = key
+    init(key: String, meaning: String = "") {
+        self._kanji = key.normalizedKanjiKey
         self.on = []
         self.kun = []
+        self.meaning = meaning
     }
     
     // Date-Time Metadata
@@ -25,9 +26,9 @@ class Kanji: Hashable {
     // A user drawn representation of the Kanji
     var drawingData: Data? // Data provided by dataRepresentation of PKDrawing
     
-    @Attribute(.unique) fileprivate var _kanji: String // Literal for itself
-    var on: [String] // onyomi
-    var kun: [String] // kunyomi
+    var _kanji: String // Literal for itself
+    var on: Set<String> // onyomi
+    var kun: Set<String> // kunyomi
     var meaning = "" // general meaning of kanji
     @Relationship(deleteRule: .deny) var relatedWords: [Word] = [] 
     
@@ -65,13 +66,16 @@ class Kanji: Hashable {
     init(word: String) {
         self._word = word
         self._readings = Array.init(word.map { _ in "" })
-        self.updateKanji()
     }
     
     // Raw Init
-    init(word: String, readings: [String], meaning: String = "", specialReading: Bool = false, shouldRunUpdates: Bool = true){
+    init(word: String, readings: [String] = [], meaning: String = "", specialReading: Bool = false, shouldRunUpdates: Bool = false){
         self._word = word
-        self._readings = readings
+        if readings.count > 0 {
+            self._readings = readings
+        }else{
+            self._readings = Array.init(_word.map { _ in ""})
+        }
         self.meaning = meaning
         self.specialReading = specialReading
         if shouldRunUpdates {
@@ -81,7 +85,7 @@ class Kanji: Hashable {
     }
     
     // Internal Word Representations
-    private var _word: String  // Internal String Representation of Word
+    var _word: String  // Internal String Representation of Word
     private var _readings: [String] = [] // Array of Kanji Readings
     private var _mora: [String] = [] // An internal array to represent mora
     
@@ -242,7 +246,7 @@ class Kanji: Hashable {
         for i in 0..<text.count {
             let char = text[i]
             if char.isKanji {
-                ret.append(readings[i])
+                ret.append(readings[i].forceToHiragana())
             }else{
                 ret.append("")
             }
@@ -264,14 +268,37 @@ class Kanji: Hashable {
     // Return kanji as an array
     @Relationship(deleteRule: .noAction, inverse: \Kanji.relatedWords) var kanji: [Kanji] = []
     
-    
-    // Helper functions
-    private func updateKanji() {
-        // Rebuild the kanji relationship from the word's characters
+    // Rebuild the kanji relationship using a provided context (fetch-or-insert)
+    func rebuildKanji(in context: ModelContext) {
         kanji = []
         for char in Array(self._word) where char.isKanji {
-            kanji.append(Kanji(key: String(char)))
+            let search = String(char).normalizedKanjiKey
+            let descriptor = FetchDescriptor<Kanji>(
+                predicate: #Predicate<Kanji> { item in
+                    item._kanji == search
+                }
+            )
+            do {
+                if let existing = try context.fetch(descriptor).first {
+                    kanji.append(existing)
+                } else {
+                    let created = Kanji(key: search)
+                    context.insert(created)
+                    kanji.append(created)
+                }
+            } catch {
+                print("Kanji fetch/insert failed: \(error)")
+            }
         }
+    }
+    
+    private func updateKanji() {
+        guard let context = self.modelContext else {
+            // No context yet; do not attempt to create/link Kanji
+            kanji = []
+            return
+        }
+        rebuildKanji(in: context)
     }
     
     private func clearKanji() {
@@ -321,3 +348,14 @@ enum JLPTLevel: Int, Codable {
     case none = -1
 }
 
+extension Word {
+    /// Returns the Kanji model corresponding to the character at the given index, if that character is a kanji and the relationship is available.
+    func kanjiForCharacter(at index: Int) -> Kanji? {
+        let chars = Array(_word)
+        guard index >= 0 && index < chars.count else { return nil }
+        let ch = chars[index]
+        guard ch.isKanji else { return nil }
+        let key = String(ch).normalizedKanjiKey
+        return kanji.first { $0._kanji == key }
+    }
+}

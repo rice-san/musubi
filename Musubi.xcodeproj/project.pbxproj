@@ -28,6 +28,11 @@
 		1ABA3808309E64B8008B9184 /* WordCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA3807309E64B8008B9184 /* WordCatalogView.swift */; };
 		1ABA381B309E958C008B9184 /* NewWordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA381A309E958C008B9184 /* NewWordView.swift */; };
 		1ABA381D30A3D1CC008B9184 /* KanjiCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA381C30A3D1CC008B9184 /* KanjiCatalogView.swift */; };
+		1ABA383030A659AA008B9184 /* Dedupe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA382C30A657FA008B9184 /* Dedupe.swift */; };
+		1ABA383130A659AA008B9184 /* String+Normalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA382E30A65846008B9184 /* String+Normalization.swift */; };
+		1ABA383330A66BF4008B9184 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA383230A66BF4008B9184 /* TodayView.swift */; };
+		1ABA383530A789EE008B9184 /* KanjiDictionaryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA383430A789EE008B9184 /* KanjiDictionaryEntryView.swift */; };
+		1ABA383730A7A16F008B9184 /* WordDictionaryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABA383630A7A16F008B9184 /* WordDictionaryEntryView.swift */; };
 		1AD23FEE298C628300F3346B /* Conjugator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AD23FED298C628300F3346B /* Conjugator.swift */; };
 		1AD91F5E309170CC000B8C17 /* KanjiViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AD91F5D309170CC000B8C17 /* KanjiViews.swift */; };
 		1AF75922294947DF00811B5A /* ServiceFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF75921294947DF00811B5A /* ServiceFunctions.swift */; };
@@ -97,6 +102,11 @@
 		1ABA3807309E64B8008B9184 /* WordCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordCatalogView.swift; sourceTree = "<group>"; };
 		1ABA381A309E958C008B9184 /* NewWordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewWordView.swift; sourceTree = "<group>"; };
 		1ABA381C30A3D1CC008B9184 /* KanjiCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanjiCatalogView.swift; sourceTree = "<group>"; };
+		1ABA382C30A657FA008B9184 /* Dedupe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dedupe.swift; sourceTree = "<group>"; };
+		1ABA382E30A65846008B9184 /* String+Normalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Normalization.swift"; sourceTree = "<group>"; };
+		1ABA383230A66BF4008B9184 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		1ABA383430A789EE008B9184 /* KanjiDictionaryEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanjiDictionaryEntryView.swift; sourceTree = "<group>"; };
+		1ABA383630A7A16F008B9184 /* WordDictionaryEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDictionaryEntryView.swift; sourceTree = "<group>"; };
 		1AD23FED298C628300F3346B /* Conjugator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conjugator.swift; sourceTree = "<group>"; };
 		1AD91F5D309170CC000B8C17 /* KanjiViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanjiViews.swift; sourceTree = "<group>"; };
 		1AF75921294947DF00811B5A /* ServiceFunctions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceFunctions.swift; sourceTree = "<group>"; };
@@ -179,8 +189,11 @@
 				1A41FCC92950DB63003BBC69 /* DataStorage.swift */,
 				1A2547D6294647C300DE2396 /* MusubiApp.swift */,
 				1ABA3807309E64B8008B9184 /* WordCatalogView.swift */,
+				1ABA382C30A657FA008B9184 /* Dedupe.swift */,
 				1ABA381A309E958C008B9184 /* NewWordView.swift */,
 				1AD91F5D309170CC000B8C17 /* KanjiViews.swift */,
+				1ABA383430A789EE008B9184 /* KanjiDictionaryEntryView.swift */,
+				1ABA383630A7A16F008B9184 /* WordDictionaryEntryView.swift */,
 				1AF75921294947DF00811B5A /* ServiceFunctions.swift */,
 				1A2547D8294647C300DE2396 /* ContentView.swift */,
 				1A2547DA294647C400DE2396 /* Assets.xcassets */,
@@ -192,9 +205,11 @@
 				1AB0FCE92E75EE4D00D29287 /* WordView.swift */,
 				1A0A13C4309D869400905164 /* MusubiView.swift */,
 				1ABA381C30A3D1CC008B9184 /* KanjiCatalogView.swift */,
+				1ABA383230A66BF4008B9184 /* TodayView.swift */,
 				1AB0FCE72E75ED6900D29287 /* JSON.swift */,
 				1AB0FCE32E751A0600D29287 /* SRS.swift */,
 				1AD23FED298C628300F3346B /* Conjugator.swift */,
+				1ABA382E30A65846008B9184 /* String+Normalization.swift */,
 			);
 			path = Musubi;
 			sourceTree = "<group>";
@@ -398,12 +413,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1ABA383030A659AA008B9184 /* Dedupe.swift in Sources */,
+				1ABA383130A659AA008B9184 /* String+Normalization.swift in Sources */,
 				1A2547E3294647C400DE2396 /* Musubi.xcdatamodeld in Sources */,
 				1A2547E0294647C400DE2396 /* Persistence.swift in Sources */,
 				1AB0FCE42E751A0800D29287 /* SRS.swift in Sources */,
 				1AD91F5E309170CC000B8C17 /* KanjiViews.swift in Sources */,
 				1ABA381D30A3D1CC008B9184 /* KanjiCatalogView.swift in Sources */,
 				1A41FCCA2950DB63003BBC69 /* DataStorage.swift in Sources */,
+				1ABA383330A66BF4008B9184 /* TodayView.swift in Sources */,
 				1A0A13C5309D869400905164 /* MusubiView.swift in Sources */,
 				1AB0FCE22E75024800D29287 /* Words.swift in Sources */,
 				1ABA381B309E958C008B9184 /* NewWordView.swift in Sources */,
@@ -412,6 +430,8 @@
 				1AB0FCEA2E75EE4D00D29287 /* WordView.swift in Sources */,
 				1AB0FCE82E75ED6E00D29287 /* JSON.swift in Sources */,
 				1AF75922294947DF00811B5A /* ServiceFunctions.swift in Sources */,
+				1ABA383530A789EE008B9184 /* KanjiDictionaryEntryView.swift in Sources */,
+				1ABA383730A7A16F008B9184 /* WordDictionaryEntryView.swift in Sources */,
 				1ABA3808309E64B8008B9184 /* WordCatalogView.swift in Sources */,
 				1AD23FEE298C628300F3346B /* Conjugator.swift in Sources */,
 			);

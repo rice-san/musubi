@@ -15,13 +15,16 @@ struct RenderedKanji: View {
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat = headerDefault
     @ScaledMetric fileprivate var scaledTextSize: CGFloat = textDefault
     var kanji: Kanji
+    var forceText = false
+    var scaleBy : CGFloat = 1
+    
     var body: some View {
-        if (kanji.drawingData != nil) {
+        if (kanji.drawingData != nil && !forceText) {
             // Rendering here
         } else {
             Text(String(kanji.literal))
-                .frame(width: scaledHeaderSize, height: scaledHeaderSize)
-                .font(.system(size: scaledHeaderSize))
+                .frame(width: scaledHeaderSize*scaleBy, height: scaledHeaderSize*scaleBy)
+                .font(.system(size: scaledHeaderSize*scaleBy))
         }
     }
 }
@@ -59,7 +62,7 @@ struct SingleKanjiView: View {
 
 struct WordView: View {
     
-    @AppStorage("preferVerticalScript") var isVertical = true
+    var isVertical = true
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat
     var scaling : CGFloat = 1
     
@@ -83,7 +86,7 @@ struct WordView: View {
 }
 
 struct WordWithReadingView: View {
-    @AppStorage("preferVerticalScript") var isVertical = true
+    var isVertical = true
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat = headerDefault
     @ScaledMetric fileprivate var scaledTextSize: CGFloat = textDefault
     
