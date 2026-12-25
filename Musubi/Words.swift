@@ -76,7 +76,7 @@ class Kanji: Hashable {
         }else{
             self._readings = Array.init(_word.map { _ in ""})
         }
-        self.meaning = meaning
+        self.meaning[0] = meaning
         self.specialReading = specialReading
         if shouldRunUpdates {
             self.updateKanji()
@@ -107,7 +107,7 @@ class Kanji: Hashable {
     private var _alternates: [String] = []
     
     // All user defined fields - with no special checking done on these
-    var meaning = ""
+    var meaning = [""]
     var partOfSpeech = PartOfSpeech.unknown
     var examples: [String] = []
     var tags: [String] = []
@@ -316,7 +316,7 @@ class Kanji: Hashable {
     init(word: String, readings: [String], meaning: String, partOfSpeech: PartOfSpeech, JLPTLevel: JLPTLevel) {
         self._word = word
         self._readings = readings
-        self.meaning = meaning
+        self.meaning[0] = meaning
     }
 }
 

@@ -11,6 +11,7 @@ import SwiftData
 fileprivate let headerDefault : CGFloat = 60
 fileprivate let textDefault : CGFloat = 18
 
+/// View that disaplys a kanji character, either handdrawn or regular
 struct RenderedKanji: View {
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat = headerDefault
     @ScaledMetric fileprivate var scaledTextSize: CGFloat = textDefault
@@ -29,6 +30,7 @@ struct RenderedKanji: View {
     }
 }
 
+/// View that displays a kanji character, with a reading alongside it.
 struct SingleKanjiView: View {
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat = headerDefault
     @ScaledMetric fileprivate var scaledTextSize: CGFloat = textDefault
@@ -44,13 +46,13 @@ struct SingleKanjiView: View {
             HStack(spacing: scaledTextSize*readingScaling*0.2) {
                 Text(String(character.first!)).frame(width: scaledHeaderSize*wordScaling, height: scaledHeaderSize*wordScaling, alignment: .center)
                     .font(.system(size: scaledHeaderSize*wordScaling))
-                Text(reading).frame(idealWidth: scaledTextSize*readingScaling, minHeight: scaledTextSize*readingScaling)
+                Text(reading).frame(width: scaledTextSize*readingScaling)
                     .font(.system(size: scaledTextSize*readingScaling))
                     //.border(.red)
             }
         } else {
             VStack(spacing: scaledTextSize*readingScaling*0.2) {
-                Text(reading).frame(minWidth: scaledTextSize*readingScaling, idealHeight: scaledTextSize*readingScaling)
+                Text(reading).frame(height: scaledTextSize*readingScaling)
                     .font(.system(size: scaledTextSize*readingScaling))
                     //.border(.red)
                 Text(String(character.first!)).frame(width: scaledHeaderSize*wordScaling, height: scaledHeaderSize*wordScaling, alignment: .center)
@@ -60,6 +62,7 @@ struct SingleKanjiView: View {
     }
 }
 
+/// Displays just a word with an option to display it vertically or not
 struct WordView: View {
     
     var isVertical = true
@@ -85,12 +88,15 @@ struct WordView: View {
     }
 }
 
+/// View for displaying a word along with its entered reading.
 struct WordWithReadingView: View {
-    var isVertical = true
+    
     @ScaledMetric fileprivate var scaledHeaderSize : CGFloat = headerDefault
     @ScaledMetric fileprivate var scaledTextSize: CGFloat = textDefault
     
     var word: Word
+    
+    var isVertical = true
     
     var wordScaling : CGFloat = 1
     var readingScaling: CGFloat = 1
@@ -119,7 +125,7 @@ struct WordWithReadingView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(zip(word.characters,word.renderedReading)), id: \.0) { pair in
                         SingleKanjiView(character: pair.0, reading: pair.1, wordScaling: wordScaling, readingScaling: readingScaling).padding(.zero)
-                            .border(.cyan)
+                            //.border(.cyan)
                     }
                 }
             }else{

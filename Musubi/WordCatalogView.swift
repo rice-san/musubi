@@ -59,8 +59,8 @@ struct WordListItem: View{
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                WordWithReadingView(isVertical: false, word: word, wordScaling: 0.5, readingScaling: 0.8)
-                Text(word.meaning)
+                WordWithReadingView(word: word, isVertical: false, wordScaling: 0.5, readingScaling: 0.8)
+                Text(word.meaning.first ?? "")
             }
             Spacer()
             Gauge(value: Double(word.completeness), in: 0.0...10.0) {

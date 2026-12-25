@@ -44,7 +44,7 @@ struct NewWordView: View {
             predicate: #Predicate<Word> { word in
                 word._word == text
                 &&
-                word.meaning == meaning
+                word.meaning.first == meaning
             }
         )
         

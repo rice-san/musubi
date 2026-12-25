@@ -26,7 +26,7 @@ extension Kanji {
 
 extension Word {
     var completeness: Int {
-        if self.meaning == "" || self.readings.contains("") {
+        if (self.meaning.first ?? "") == "" || self.readings.contains("") {
             return 0 // Auto nerf if no meaning is included or reading isn't complete
         }
         var comp = 1 // If the basics are in - start at 1

@@ -31,7 +31,7 @@ struct WordEntryView: View {
                         HStack(alignment: .top) {
                             // Right section: kanji and readings
                             VStack(alignment: .center, spacing: 12) {
-                                Text(word.meaning)
+                                Text(word.meaning.first ?? "")
                                     .font(.largeTitle)
                                     .bold()
 

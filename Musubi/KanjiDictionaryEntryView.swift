@@ -19,11 +19,17 @@ struct KanjiDictionaryEntryView: View {
     
     @FocusState private var onBox: Bool
     @FocusState private var kunBox: Bool
+    @FocusState private var meaningBox: Bool
+    
+    @State private var meaningBoxText = ""
     
     var body: some View {
         ScrollView {
             VStack {
                 RenderedKanji(kanji: kanji, forceText: true, scaleBy: 2)
+                    .onTapGesture {
+                        abandonChanges()
+                    }
                 if !editingOnyomi {
                     HStack {
                         Text("On-yomi")
@@ -48,12 +54,17 @@ struct KanjiDictionaryEntryView: View {
                             .submitLabel(.done)
                             .onSubmit {
                                 if newOnyomi.isKana {
-                                    print("Attempt to enter new kunyomi reading: \(newOnyomi)")
+                                    print("Attempt to enter new onyomi reading: \(newOnyomi)")
                                     kanji.on.insert(newOnyomi.forceToKatakana())
                                 }
-                                //onBox = false
-                                editingOnyomi = false
+                                if !newOnyomi.isEmpty {
+                                    onBox = true
+                                }else{
+                                    onBox = false
+                                    editingOnyomi = false
+                                }
                                 newOnyomi = ""
+                                
                             }
                     }
                 }
@@ -83,12 +94,33 @@ struct KanjiDictionaryEntryView: View {
                                         print("Attempt to enter new kunyomi reading: \(newKunyomi)")
                                         kanji.kun.insert(newKunyomi.forceToHiragana())
                                     }
-                                    //kunBox = false
-                                    editingKunyomi = false
+                                    if !newKunyomi.isEmpty {
+                                        kunBox = true
+                                        
+                                    }else{
+                                        kunBox = false
+                                        editingKunyomi = false
+                                    }
                                     newKunyomi = ""
                                 }
                         }
                     }
+                }
+                
+                HStack {
+                    Text("Meaning: ")
+                    TextField("...", text: $meaningBoxText)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .focused($meaningBox)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            if !meaningBoxText.isEmpty {
+                                kanji.meaning = meaningBoxText
+                            }
+                        }
+                        .onAppear {
+                            meaningBoxText = kanji.meaning
+                        }
                 }
             }
         }
